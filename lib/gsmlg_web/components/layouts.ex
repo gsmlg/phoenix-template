@@ -48,13 +48,18 @@ defmodule GsmlgWeb.Layouts do
   attr :flash, :map, required: true
   attr :active, :string, default: "overview"
   attr :page, :string, default: nil
+  attr :subpage, :map, default: nil
   slot :inner_block, required: true
 
   def app(assigns) do
+    breadcrumb = breadcrumb_trail(assigns.active, assigns.page || assigns.active)
+
     assigns =
       assigns
       |> assign(:navigation, navigation())
       |> assign(:section_links, section_links(assigns.active))
+      |> assign(:breadcrumb, breadcrumb)
+      |> assign(:current_crumb, assigns.subpage || breadcrumb)
 
     ~H"""
     <a href="#main-content" class="design-skip-link">Skip to content</a>
@@ -105,11 +110,24 @@ defmodule GsmlgWeb.Layouts do
           </:menu>
         </.dm_left_menu>
         <div class="design-workspace">
-          <div :if={@active != "overview"} class="design-topbar">
-            <nav aria-label="Breadcrumb" class="design-breadcrumb">
-              <.link navigate={~p"/"}>Design reference</.link>
-              <span aria-hidden="true">/</span><span>{section_title(@active)}</span>
-            </nav>
+          <div :if={@breadcrumb} class="design-topbar">
+            <.dm_breadcrumb class="design-breadcrumb">
+              <:crumb :for={{label, path} <- @breadcrumb.parents}>
+                <%= if path == @current_crumb.path do %>
+                  {label}
+                <% else %>
+                  <.link navigate={path}>{label}</.link>
+                <% end %>
+              </:crumb>
+              <:crumb :if={@subpage}>
+                <%= if @breadcrumb.path == @current_crumb.path do %>
+                  {@breadcrumb.label}
+                <% else %>
+                  <.link patch={@breadcrumb.path}>{@breadcrumb.label}</.link>
+                <% end %>
+              </:crumb>
+              <:crumb>{@current_crumb.label}</:crumb>
+            </.dm_breadcrumb>
           </div>
           <main id="main-content" tabindex="-1">{render_slot(@inner_block)}</main>
           <footer class="design-footer">
@@ -169,6 +187,18 @@ defmodule GsmlgWeb.Layouts do
   end
 
   def section_links(_), do: []
+
+  @doc false
+  def breadcrumb_trail(active, page) do
+    with {_, section_label, section_path} <- List.keyfind(navigation(), active, 0),
+         {_, page_label, page_path, _icon} <- List.keyfind(section_links(active), page, 0) do
+      %{
+        parents: [{"Design reference", ~p"/"}, {section_label, section_path}],
+        label: page_label,
+        path: page_path
+      }
+    end
+  end
 
   defp section_title(active) do
     Enum.find_value(navigation(), "Overview", fn {id, title, _} ->

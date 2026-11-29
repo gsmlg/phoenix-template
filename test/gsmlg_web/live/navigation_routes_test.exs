@@ -15,6 +15,38 @@ defmodule GsmlgWeb.NavigationRoutesTest do
     end
   end
 
+  test "breadcrumbs include the active sidebar entry and link to parent routes", %{conn: conn} do
+    breadcrumb = "nav[aria-label='Breadcrumb'] ol"
+
+    for {path, section, section_path, current} <- [
+          {~p"/use-cases", "Use Cases", ~p"/use-cases", "Introduction"},
+          {~p"/use-cases/records", "Use Cases", ~p"/use-cases", "Record browser"},
+          {~p"/components/core", "Components", ~p"/components", "Core CSS"}
+        ] do
+      {:ok, view, _} = live(conn, path)
+      assert has_element?(view, "#{breadcrumb} li:first-child a[href='/']", "Design reference")
+      assert has_element?(view, "#{breadcrumb} li:nth-child(2)", section)
+
+      assert has_element?(
+               view,
+               "#{breadcrumb} li:nth-child(3) span[aria-current='page']",
+               current
+             )
+
+      refute has_element?(view, "#{breadcrumb} a[aria-current='page']")
+
+      if path == section_path do
+        refute has_element?(view, "#{breadcrumb} a[href='#{section_path}']")
+      else
+        assert has_element?(
+                 view,
+                 "#{breadcrumb} li:nth-child(2) a[href='#{section_path}']",
+                 section
+               )
+      end
+    end
+  end
+
   test "component routes render only their selected integration and highlight it", %{conn: conn} do
     for topic <- ~w(core elements phoenix react) do
       path = "/components/#{topic}"

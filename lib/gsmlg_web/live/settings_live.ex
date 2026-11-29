@@ -126,7 +126,12 @@ defmodule GsmlgWeb.SettingsLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} active="use-cases" page="settings-page">
+    <Layouts.app
+      flash={@flash}
+      active="use-cases"
+      page="settings-page"
+      subpage={%{label: section_title(@section), path: section_path(@section)}}
+    >
       <div class="design-page">
         <header>
           <p class="design-eyebrow">Use case / Settings page</p>

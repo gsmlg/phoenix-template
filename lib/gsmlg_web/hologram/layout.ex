@@ -3,6 +3,7 @@ defmodule GsmlgWeb.Hologram.Layout do
   use Hologram.Component
   use Hologram.JS
   alias GsmlgWeb.Hologram.LeftMenu
+  alias GsmlgWeb.Layouts
   alias GsmlgWeb.SidebarBootstrap
   alias Hologram.UI.Runtime
 
@@ -16,7 +17,11 @@ defmodule GsmlgWeb.Hologram.Layout do
       DuskmoonBundler.static_path(GsmlgWeb.Endpoint, "/assets/css/app.css", profile: :gsmlg)
 
     component
-    |> put_state(theme: theme, stylesheet: stylesheet)
+    |> put_state(
+      theme: theme,
+      stylesheet: stylesheet,
+      breadcrumb: Layouts.breadcrumb_trail("use-cases", "hologram")
+    )
     |> put_action(:synchronize_theme)
   end
 
@@ -57,7 +62,14 @@ defmodule GsmlgWeb.Hologram.Layout do
             <LeftMenu cid="design-navigation" />
             <div class="design-workspace">
               <div class="design-topbar">
-                <nav aria-label="Breadcrumb" class="design-breadcrumb"><a href="/">Design reference</a><span aria-hidden="true">/</span><span>Use Cases</span></nav>
+                <nav aria-label="Breadcrumb" class="design-breadcrumb">
+                  <ol>
+                    {%for {label, path} <- @breadcrumb.parents}
+                      <li><a href={path}>{label}</a><span aria-hidden="true">/</span></li>
+                    {/for}
+                    <li><span aria-current="page">{@breadcrumb.label}</span></li>
+                  </ol>
+                </nav>
               </div>
             <main id="main-content" tabindex="-1"><slot /></main>
             <footer class="design-footer"><span>DuskMoon design reference / Browser-local state</span><a href="/guidelines" class="design-text-link">Shared design rules</a></footer>

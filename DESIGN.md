@@ -149,6 +149,26 @@ Reference existing `--color-*` variables when custom CSS needs a color.
 - Changes to existing public URLs require compatibility redirects and checks for
   navigation, direct visits, and browser history.
 
+### Breadcrumb Navigation
+
+- Every configuration page must show a breadcrumb above its main heading,
+  including lists, detail and edit pages, and individual settings sections.
+  Use the shared layout so the breadcrumb appears in the same place throughout
+  the application.
+- Follow the visible navigation hierarchy from the application or workspace
+  entry to the current product area, the active contextual menu entry, and any
+  nested section or detail page. Reuse menu labels and canonical routes. For
+  example, the Use Cases landing page shows `Design reference / Use Cases /
+  Introduction`. Its Appearance example adds `Settings layout / Appearance`
+  after `Use Cases`.
+- Use an ordered list in a `nav` labelled `Breadcrumb`. Link ancestor routes
+  that lead to a different page. Display any ancestor that shares the current
+  route as text. Mark the final item with `aria-current="page"` and display it
+  as text. Keep separators decorative and let the trail wrap on narrow screens.
+- Update the trail on direct visits, in-app navigation, and browser Back or
+  Forward. Use the same navigation behavior as the corresponding menu, including
+  live patches between settings sections to preserve drafts.
+
 ### Sidebar Collapse and Expansion
 
 - Shared desktop sidebars support expanded and collapsed states. Provide a
@@ -224,9 +244,9 @@ application pages:
   page routes. Direct visits, reloads, and browser Back/Forward must restore the
   same content, title, and active menu item.
 
-Hologram uses a separate document layout with the same appbar and left-menu
-hierarchy, shared visual tokens, and the persisted theme. Consuming applications
-map these two navigation levels to their own product hierarchy.
+Hologram uses a separate document layout with the same appbar, left-menu, and
+breadcrumb hierarchy, shared visual tokens, and the persisted theme. Consuming
+applications map these navigation levels to their own product hierarchy.
 
 ### Density and Spacing
 
@@ -488,6 +508,9 @@ For UI changes, check the applicable scenarios:
   correct product area, contextual menu, active item, and route compatibility.
 - [ ] Every left-menu destination has a distinct path, renders its own content,
   and restores its title and active item on direct visits, reloads, and history.
+- [ ] Configuration breadcrumbs include the active menu entry and nested section
+  or detail page when present. Parent links resolve correctly, and only the final
+  item is marked as the current page.
 - [ ] Sidebar collapse and expansion work with the keyboard, preserve state
   across navigation and reloads, keep rail destinations and the expand control
   accessible, and release the collapsed width to the content area.

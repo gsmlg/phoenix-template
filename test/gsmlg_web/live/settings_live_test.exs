@@ -7,6 +7,8 @@ defmodule GsmlgWeb.SettingsLiveTest do
     assert has_element?(view, "h1", "Workspace settings")
     assert has_element?(view, "#design-left-menu a[aria-current='page']", "Settings layout")
     refute has_element?(view, "#design-appbar [phx-hook='ThemeSwitcher']")
+    breadcrumb = "nav[aria-label='Breadcrumb']"
+    assert has_element?(view, "#{breadcrumb} [aria-current='page']", "General")
 
     view
     |> form("#workspace-general-form",
@@ -15,6 +17,8 @@ defmodule GsmlgWeb.SettingsLiveTest do
     |> render_change()
 
     render_patch(view, ~p"/use-cases/settings/github")
+
+    assert has_element?(view, "#{breadcrumb} [aria-current='page']", "GitHub integration")
 
     assert has_element?(
              view,
@@ -26,7 +30,15 @@ defmodule GsmlgWeb.SettingsLiveTest do
     |> form("#workspace-github-form", integration: %{repository: "draft/repository"})
     |> render_change()
 
-    render_patch(view, ~p"/use-cases/settings")
+    view
+    |> element(
+      "#{breadcrumb} a[href='/use-cases/settings'][data-phx-link='patch']",
+      "Settings layout"
+    )
+    |> render_click()
+
+    assert_patch(view, ~p"/use-cases/settings")
+    assert has_element?(view, "#{breadcrumb} [aria-current='page']", "General")
     assert has_element?(view, "#settings-display-name[value='Draft workspace']")
     assert has_element?(view, "#settings-description", "Draft description")
     render_patch(view, ~p"/use-cases/settings/github")
@@ -105,6 +117,8 @@ defmodule GsmlgWeb.SettingsLiveTest do
     conn: conn
   } do
     {:ok, view, _} = live(conn, ~p"/use-cases/settings/appearance")
+
+    assert has_element?(view, "nav[aria-label='Breadcrumb'] [aria-current='page']", "Appearance")
 
     assert has_element?(
              view,
