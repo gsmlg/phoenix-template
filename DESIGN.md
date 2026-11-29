@@ -180,6 +180,23 @@ and a shared `storage_key` when the browser owns persistence. Keep width and
 scroll behavior in the shared layout. Other renderers preserve the same visual
 and interaction contract through their own runtime, as described in section 8.
 
+### Page Width and Responsive Layout
+
+- Every page must fill 100% of the available main content width at each viewport
+  size. The shared shell allocates space for navigation and supplies responsive
+  page padding. Primary content sections fill that area, and headings and toolbars
+  align to the same edges.
+- Remove fixed and maximum widths from the main area and page-level wrappers
+  when aligning existing layouts. Keep width limits at the component level, such
+  as for prose, individual form controls, dialogs, and popovers.
+- Set `min-width: 0` on flexible content columns so they can shrink within the
+  shell. In Tailwind layouts, use `min-w-0` on those columns and `w-full` on the
+  page wrapper. Wrap long names, URLs, errors, and action groups to prevent
+  horizontal scrolling at the page level.
+- Stack narrow layouts in reading order and keep primary actions and essential
+  data reachable. Let standard pages scroll naturally and keep headings, anchor
+  targets, and keyboard focus clear of sticky navigation.
+
 ### Phoenix Reference Shell
 
 LiveView pages reuse `Layouts.home` for Home and `Layouts.app` for introduction
@@ -215,9 +232,7 @@ map these two navigation levels to their own product hierarchy.
 
 | Context | Default |
 | --- | --- |
-| Global navigation and wide workspaces | `max-w-7xl mx-auto` |
-| Standard content and form example pages | `max-w-5xl mx-auto` |
-| Long-form text and descriptions | `max-w-2xl` or `max-w-3xl` |
+| Long-form prose blocks | `max-w-2xl` or `max-w-3xl` within the full-width page |
 | Horizontal page padding | `px-4 sm:px-6` |
 | Standard vertical page padding | `py-8` or `py-12` |
 | Major section spacing | `space-y-8` or `space-y-10` |
@@ -227,17 +242,7 @@ map these two navigation levels to their own product hierarchy.
 
 - Use consistent spacing and corner radii for comparable regions. Prefer the
   existing spacing scale over arbitrary pixel offsets for alignment.
-- Standard pages scroll naturally. Sticky navigation must not obscure headings,
-  anchor targets, or keyboard focus.
-- Layouts must shrink gracefully. Long names, errors, and action groups must not
-  cause page-level horizontal overflow. Give flexible content columns `min-w-0`
-  so their children can shrink within the shared shell.
-- Stack narrow layouts in reading order. Do not hide primary actions or essential
-  data merely to fit the width.
-- Wide tables may scroll horizontally within a defined container, not across the
-  entire page.
-- Unusual widths, density, or spacing must serve the content rather than merely
-  making a page look different.
+- Choose density and spacing to suit the content and task.
 
 ## 5. Typography, Icons, and Copy
 
@@ -293,10 +298,15 @@ authorization.
   filters when needed, then the list or table. For lists that support creation,
   place the primary Add action in the title area. When an Add/Edit modal is open,
   Save is its primary action.
-- Prefer a table for structured configuration, with clear column headings,
-  readable status, and a separate Actions column. Use cards when the content
-  needs a different reading order rather than to decorate every row.
-- Repeated table actions use compact icon buttons with consistent size and shape.
+- Prefer a table for structured configuration. Tables must fill the available
+  width of their content region, with clear column headings and a dedicated
+  **Actions** column when rows have actions. Use cards when the content needs a
+  different reading order.
+- When a wide table exceeds its region, allow horizontal scrolling in the table's
+  own container, such as `overflow-x-auto` in Tailwind. Keep column labels,
+  essential data, and row actions reachable on narrow screens. Keep the title,
+  toolbar, filters, and pagination outside the scroll container.
+- Use compact icon buttons with consistent size and shape for all row actions.
   Page-level Add and form Save/Cancel actions retain visible text labels.
 - Every icon action has an accessible name containing the action and object,
   such as "Edit workspace route", and a short tooltip such as "Edit". Tooltips
@@ -305,14 +315,22 @@ authorization.
 - Order row actions consistently: edit, enable/disable when applicable, other
   domain actions, then delete. Use destructive styling for delete and confirm
   the affected object and consequences before executing it.
-- Enable/disable labels describe the next action. An enabled item offers Disable;
-  a disabled item offers Enable. Show the current state separately as text,
-  usually in the Status column.
+- Enable/disable labels describe the next action. An enabled item offers Disable,
+  and a disabled item offers Enable. Show the current state separately with a
+  text badge in the **Status** column.
 - Give row actions stable, unique identifiers. While an action is pending, show
   progress on the affected row and prevent duplicate requests. Preserve useful
   filter and pagination context after success or failure.
+- For a known page count, use shared pagination below the table. Center Previous,
+  numbered pages, and Next. Mark the current page visually and with
+  `aria-current="page"`. Show the first and last pages and up to two neighbors
+  on either side of the current page. Use ellipses for omitted ranges, disable
+  Previous and Next at their respective boundaries, and let controls wrap. Show
+  pagination when there are at least two pages. Cursor-based lists use their
+  continuation controls.
 
 In Phoenix, prefer `dm_table`, `dm_btn`, and existing DuskMoon icon components.
+Use `hover` and `zebra` on `dm_table` as needed to make rows easier to scan.
 Bind `dm_tooltip` trigger attributes with `:let` and pass them to the actual
 `dm_btn`. Pass supported `patch`, `navigate`, or `href` attributes directly to a
 navigation button; do not wrap it in another link or nest interactive elements.
@@ -473,6 +491,10 @@ For UI changes, check the applicable scenarios:
 - [ ] Sidebar collapse and expansion work with the keyboard, preserve state
   across navigation and reloads, keep rail destinations and the expand control
   accessible, and release the collapsed width to the content area.
+- [ ] Each page fills the width available from the shell, with the shared padding
+  and no page-level horizontal overflow.
+- [ ] Tables fill their content region. Wide tables scroll within that region,
+  and column labels, row actions, and pagination remain reachable.
 - [ ] Table actions have consistent order, accessible object-specific names,
   working tooltips, and accurate current-state and next-action labels.
 - [ ] Text, inputs, states, and focus remain legible in `sunshine` and `moonlight`.
@@ -516,8 +538,9 @@ For list and modal changes, regress create, edit, cancellation, validation, stat
 changes, and object isolation at the owning domain and UI layers. Open, focus,
 and close tooltips and dialogs in a real browser; DOM presence alone does not
 verify focus restoration, Escape behavior, or clipping. When responsive validation
-is in the task's scope, include a narrow viewport around 390 CSS pixels and verify
-table scrolling and reachable form actions alongside the desktop layout.
+is in the task's scope, verify the desktop layout and a narrow viewport around
+390 CSS pixels. Check page width, local table scrolling, reachable row actions
+and pagination, and reachable form actions.
 
 ## 10. Downstream Alignment and Specification Distribution
 
@@ -593,8 +616,7 @@ These paths refer to the matching source checkout, not separately published page
 - Integration and checks: `lib/gsmlg_web.ex`, `assets/browser/template.spec.mjs`, and `AGENTS.md`.
 - Pinned upstream sources and adaptation notes: `docs/design-reference-sources.md`.
 
-The navigation, list-action, modal-lifecycle, and feedback conventions were
-adapted from the [Backplane UI Implementation Guidelines](https://github.com/gsmlg-opt/backplane/blob/08fa68bc9185e16df652b7daab699cd5fa23816c/DESIGN.md),
-reviewed on 2026-11-18. Apply them through this specification's shared rules and
-the consuming application's domain contract; component registration in this
-template continues to use the aggregate `registerAll()` pattern in section 2.
+The page width, navigation, table, modal, and feedback conventions draw on
+Backplane. Apply them through this specification's shared rules and the
+consuming application's domain contract.
+[Backplane UI Implementation Guidelines](https://github.com/gsmlg-opt/backplane/blob/431751a1be97ec4e9ad7a28c5c252db15f28f309/DESIGN.md)

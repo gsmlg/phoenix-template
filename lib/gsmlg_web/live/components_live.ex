@@ -133,7 +133,7 @@ defmodule GsmlgWeb.ComponentsLive do
     ~H"""
     <Layouts.app flash={@flash} active="components" page={@current_page}>
       <div class="design-page">
-        <header class="max-w-3xl">
+        <header>
           <p class="design-eyebrow">The building blocks</p>
           <h1 class="design-title">{@page_title}</h1>
           <p class="design-lead">

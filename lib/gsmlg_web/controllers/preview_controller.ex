@@ -35,7 +35,7 @@ defmodule GsmlgWeb.PreviewController do
         <script type="module" src="#{script}"></script>
       </head>
       <body class="min-h-screen bg-surface-container-low text-on-surface antialiased">
-        <main class="mx-auto max-w-xl p-6">
+        <main class="w-full min-w-0 px-4 py-6 sm:px-6">
           <div id="react-preview">
             <div role="status" class="rounded-xl border border-outline-variant bg-surface p-6">
               <span class="sr-only">Loading React approval queue…</span>

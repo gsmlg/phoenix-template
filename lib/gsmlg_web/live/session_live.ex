@@ -86,7 +86,7 @@ defmodule GsmlgWeb.SessionLive do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash} active="use-cases" page="session">
-      <section class="mx-auto max-w-5xl px-6 py-16">
+      <section class="design-page">
         <p class="text-sm font-semibold text-primary">USE CASE / SESSION STATE</p>
         <h1 class="mt-4 text-4xl font-bold tracking-tight">State that stays with you.</h1>
         <p class="mt-6 max-w-2xl text-lg text-on-surface-variant">

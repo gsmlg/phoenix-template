@@ -35,7 +35,7 @@ defmodule GsmlgWeb.AsyncDataLive do
     ~H"""
     <Layouts.app flash={@flash} active="use-cases" page="async-data">
       <div class="design-page">
-        <header class="max-w-3xl">
+        <header>
           <p class="design-eyebrow">Reference / Use cases</p>
           <h1 class="design-title">{@page_title}</h1>
           <p class="design-lead">
@@ -44,7 +44,7 @@ defmodule GsmlgWeb.AsyncDataLive do
           </p>
         </header>
 
-        <section class="design-section max-w-3xl" aria-labelledby="async-workspace-title">
+        <section class="design-section" aria-labelledby="async-workspace-title">
           <div class="design-preview">
             <div class="design-preview-body">
               <h2 id="async-workspace-title" class="text-xl font-semibold">Workspace details</h2>

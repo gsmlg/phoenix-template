@@ -113,12 +113,12 @@ defmodule GsmlgWeb.ReactUseCaseLive do
     ~H"""
     <Layouts.app flash={@flash} active="use-cases" page={@page}>
       <div class="design-page">
-        <header class="max-w-3xl">
+        <header>
           <p class="design-eyebrow">Reference / Use cases</p>
           <h1 class="design-title">{@page_title}</h1>
           <p class="design-lead">{@description}</p>
         </header>
-        <section id={@page} aria-label={@page_title <> " demo"} class="design-section max-w-4xl">
+        <section id={@page} aria-label={@page_title <> " demo"} class="design-section">
           <div class="design-preview">
             <div class="design-preview-body">
               <div

@@ -291,7 +291,7 @@ defmodule GsmlgWeb.SettingsLive do
                 </p>
                 <.dm_toggle_group
                   id="appearance-preference"
-                  class="mt-6 w-full rounded-full bg-surface"
+                  class="mt-6 w-full flex-wrap rounded-full bg-surface"
                   variant="chip"
                   label="Color mode"
                   exclusive

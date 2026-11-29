@@ -39,6 +39,15 @@ defmodule GsmlgWeb.UseCasesLiveTest do
        } do
     {:ok, view, _} = live(conn, ~p"/use-cases")
     assert has_element?(view, "#result-count", "3 workspaces")
+    assert has_element?(view, "#example-results[tabindex='0'] #workspace-records th", "Actions")
+    assert has_element?(view, "#workspace-records td[data-label='Status']", "Active")
+
+    assert has_element?(
+             view,
+             "button#select-record-atlas[aria-label='Inspect Atlas workspace'][interestfor='inspect-record-atlas-tooltip']"
+           )
+
+    assert has_element?(view, "#inspect-record-atlas-tooltip[role='tooltip']", "Inspect")
 
     view |> element("#select-record-atlas") |> render_click()
     assert has_element?(view, "#selected-record", "Atlas workspace")
@@ -51,6 +60,7 @@ defmodule GsmlgWeb.UseCasesLiveTest do
 
     view |> form("#search-form", search: %{query: "relay", status: "active"}) |> render_change()
     assert has_element?(view, "#empty-results", "No matching workspaces")
+    refute has_element?(view, "#example-results")
     refute has_element?(view, "#workspace-records")
 
     view |> element("#clear-filters") |> render_click()

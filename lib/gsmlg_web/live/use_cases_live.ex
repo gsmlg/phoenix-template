@@ -286,7 +286,7 @@ defmodule GsmlgWeb.UseCasesLive do
           <div class="design-section-heading">
             <div>
               <p class="design-eyebrow">02 / Find and inspect</p>
-              <h2 id="records-title" class="text-2xl font-semibold">A useful empty state</h2>
+              <h2 id="records-title" class="text-2xl font-semibold">Workspace records</h2>
             </div>
             <.dm_badge variant="neutral" outline>Search + detail</.dm_badge>
           </div>
@@ -324,8 +324,22 @@ defmodule GsmlgWeb.UseCasesLive do
               <p id="result-count" class="my-4 text-sm text-on-surface-variant" role="status">
                 {length(@items)} {if length(@items) == 1, do: "workspace", else: "workspaces"}
               </p>
-              <div id="example-results" class="overflow-x-auto">
-                <.dm_table :if={@items != []} id="workspace-records" data={@items}>
+              <div
+                :if={@items != []}
+                id="example-results"
+                class="overflow-x-auto"
+                role="region"
+                aria-labelledby="records-title"
+                tabindex="0"
+              >
+                <.dm_table
+                  id="workspace-records"
+                  data={@items}
+                  class="w-full min-w-[32rem] [&_thead]:table-header-group"
+                  compact
+                  hover
+                  zebra
+                >
                   <:caption class="sr-only">Synthetic workspace records</:caption>
                   <:col :let={item} label="Workspace">
                     <span class="font-medium">{item.name}</span>
@@ -339,35 +353,42 @@ defmodule GsmlgWeb.UseCasesLive do
                       {String.capitalize(item.status)}
                     </.dm_badge>
                   </:col>
-                  <:col :let={item} label="Action">
-                    <.dm_btn
-                      id={"select-record-#{item.id}"}
-                      variant="ghost"
-                      size="sm"
-                      phx-click="select_record"
-                      phx-value-id={item.id}
-                      aria-label={"Inspect #{item.name}"}
-                      aria-pressed={
-                        if @selected != nil and @selected.id == item.id, do: "true", else: "false"
-                      }
+                  <:col :let={item} label="Actions" label_class="w-px">
+                    <.dm_tooltip
+                      :let={trigger_attrs}
+                      id={"inspect-record-#{item.id}"}
+                      content="Inspect"
                     >
-                      Inspect
-                    </.dm_btn>
+                      <.dm_btn
+                        {trigger_attrs}
+                        id={"select-record-#{item.id}"}
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        shape="circle"
+                        phx-click="select_record"
+                        phx-value-id={item.id}
+                        aria-label={"Inspect #{item.name}"}
+                        aria-pressed={to_string(@selected != nil and @selected.id == item.id)}
+                      >
+                        <.dm_mdi name="magnify" class="h-4 w-4" aria-hidden="true" />
+                      </.dm_btn>
+                    </.dm_tooltip>
                   </:col>
                 </.dm_table>
-                <div
-                  :if={@items == []}
-                  id="empty-results"
-                  class="rounded-xl border border-dashed border-outline-variant px-6 py-10 text-center"
-                >
-                  <h3 class="font-semibold">No matching workspaces</h3>
-                  <p class="mt-2 text-sm text-on-surface-variant">
-                    Try a different name or clear both filters to start again.
-                  </p>
-                  <.dm_btn id="clear-filters" class="mt-4" variant="outline" phx-click="clear_filters">
-                    Clear filters
-                  </.dm_btn>
-                </div>
+              </div>
+              <div
+                :if={@items == []}
+                id="empty-results"
+                class="rounded-xl border border-dashed border-outline-variant px-6 py-10 text-center"
+              >
+                <h3 class="font-semibold">No matching workspaces</h3>
+                <p class="mt-2 text-sm text-on-surface-variant">
+                  Try a different name or clear both filters to start again.
+                </p>
+                <.dm_btn id="clear-filters" class="mt-4" variant="outline" phx-click="clear_filters">
+                  Clear filters
+                </.dm_btn>
               </div>
               <section
                 :if={@selected}
@@ -387,7 +408,7 @@ defmodule GsmlgWeb.UseCasesLive do
                 class="link"
                 href="https://github.com/gsmlg-opt/backplane/blob/3be870e3bbcd08a332aeda90f9438b1363b95b8a/apps/backplane_admin/lib/backplane/admin/live/memory_records_live.ex#L106"
               >Backplane's record browser</a>.
-              Applied components: dm_input, dm_table, dm_badge, and dm_btn.
+              Applied components: dm_input, dm_table, dm_badge, dm_btn, and dm_tooltip.
             </div>
           </div>
         </section>
